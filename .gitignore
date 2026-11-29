@@ -1,0 +1,24 @@
+
+# Credenciales y variables de entorno del proyecto
+.env
+.env.*
+!.env.example
+
+# Dependencias y archivos temporales del proyecto
+node_modules/
+*.log
+*.tmp
+*.bak
+
+# Configuración local de editores del proyecto
+.vscode/
+.idea/
+
+# Archivos del sistema operativo del proyecto
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Archivos temporales de Python del proyecto
+__pycache__/
+*.pyc
