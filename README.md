@@ -24,13 +24,23 @@ La organización de los archivos se realiza de la siguiente manera:
 ```text
 ContentFlow/
 ├── datos/
-│   └── Archivos JSON y script de carga
+│   ├── campanas.json
+│   ├── comentarios.json
+│   ├── publicaciones.json
+│   ├── reacciones.json
+│   ├── usuarios.json
+│   └── cargar.js
 ├── evidencias/
-│   └── Capturas del desarrollo y resultados
-├── nifi/
-│   └── Flujo exportado en formato JSON
+│   ├── 01_preparacion/
+│   ├── 02_mongodb/
+│   ├── 03_nifi/
+│   │   └── E24_flujo_nifi.json
+│   ├── 04_transformaciones/
+│   ├── 05_dashboard/
+│   └── 06_automatizacion/
 ├── scripts/
-│   └── actualizar.js
+│   └── agregar_20_reacciones.js
+├── actualizar.js
 ├── docker-compose.yml
 ├── .gitignore
 └── README.md
@@ -38,48 +48,30 @@ ContentFlow/
 
 ## 4. Requisitos previos
 
-Para ejecutar el proyecto se requiere:
+Para reproducir el proyecto se necesita:
 
-- Docker Desktop instalado y funcionando.
-- Una cuenta en MongoDB Atlas.
-- Un cluster de MongoDB Atlas configurado.
-- Un usuario con permisos de lectura y escritura para cargar y transformar los datos.
-- Apache NiFi ejecutándose mediante Docker.
-- Acceso a Atlas Charts.
+- Docker Desktop instalado.
+
+- Una cuenta y un clúster en MongoDB Atlas.
+
+- Un usuario en Atlas con permisos de lectura y escritura (readWrite).
+
+- Acceso a Apache NiFi y a MongoDB Atlas Charts.
+
+- Git y GitHub para el control de versiones.
+
+- El archivo docker-compose.yml, se configuró similar a lo visto laboratorios vistos en clases.
 
 ## 5. Procedimiento de ejecución
 
-### 5.1 Carga de los datos originales
+- Carga de datos: Los archivos JSON están en la carpeta datos/. Se ejecuta el script cargar.js para subir las 5 colecciones originales a la base contentflow en MongoDB Atlas.
 
-Primero, se deben disponer los archivos JSON dentro de la carpeta `datos/`. Posteriormente, se ejecuta el script `cargar.js` para importar la información en MongoDB Atlas.
+- Limpieza en Apache NiFi: Se ejecuta el flujo con GetMongo, QueryRecord y PutMongoRecord, que lee contentflow.reacciones, elimina los duplicados y guarda el resultado en contentflow.reacciones_limpias. El flujo exportado está en evidencias/03_nifi/E24_flujo_nifi.json.
 
-En Windows PowerShell se utiliza el siguiente comando, reemplazando el host y el usuario por los datos correspondientes:
+- Colecciones analíticas: Se ejecuta el script actualizar.js (ubicado en la raíz del proyecto), que aplica las transformaciones y crea las tres colecciones en contentflow_analitica: interacciones_publicacion, actividad_usuario y cumplimiento_campanas.
 
-```powershell
-docker run --rm -it -v "${PWD}/datos:/datos" mongo:8.0 mongosh "mongodb+srv://<TU-HOST-ATLAS>/" --username <usuario> --file /datos/cargar.js
-```
+- Dashboard en Atlas Charts: Se usa contentflow_analitica para armar el panel “ContentFlow – Panel de interacción”, con los 4 KPIs, las 5 visualizaciones, el filtro por categoría y la actualización automática mínima que corresponde a 4 horas, siendo esto parte del plan gratuito.
 
-### 5.2 Limpieza de reacciones con Apache NiFi
-
-Se ejecuta el flujo de NiFi encargado de leer los documentos de `contentflow.reacciones`, eliminar los registros duplicados y guardar el resultado en `contentflow.reacciones_limpias`.
-
-El flujo utiliza los procesadores GetMongo, QueryRecord y PutMongoRecord.
-
-### 5.3 Generación de las colecciones analíticas
-
-Una vez finalizada la limpieza, se ejecuta el script `scripts/actualizar.js`, que realiza las transformaciones necesarias y genera las siguientes colecciones en la base de datos `contentflow_analitica`:
-
-- `interacciones_publicacion`
-- `actividad_usuario`
-- `cumplimiento_campanas`
-
-El script utiliza operaciones de agregación para relacionar la información, calcular las interacciones y obtener los indicadores necesarios para el análisis.
-
-### 5.4 Visualización en Atlas Charts
-
-Finalmente, se utiliza la base de datos `contentflow_analitica` como origen de información para construir el dashboard **ContentFlow – Panel de interacción**.
-
-El dashboard incorpora cuatro indicadores KPI y cinco visualizaciones, además de un filtro por categoría y la actualización automática de los datos.
 
 ## 6. Evidencias del proyecto
 
